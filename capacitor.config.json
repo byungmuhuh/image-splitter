@@ -1,0 +1,1 @@
+{ "appId": "com.imagesplitter.app", "appName": "이미지 분할기", "webDir": "www", "android": { "allowMixedContent": false } }

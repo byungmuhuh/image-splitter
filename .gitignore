@@ -1,0 +1,11 @@
+node_modules/
+www/lib/
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/capacitor-cordova-android-plugins/build/
+dist/
+tools/*.pth
+tools/__pycache__/

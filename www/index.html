@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이미지 분할기</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>이미지 분할기</h1><span class="sub">자동 분할 · AI 업스케일(Real-ESRGAN)</span></header>
+<main>
+  <section class="card" id="s1">
+    <h2><span class="n">1</span>이미지 선택</h2>
+    <div class="row">
+      <button id="btnPick" class="primary">이미지 선택…</button>
+      <input type="file" id="file" accept="image/*" hidden>
+      <span id="srcInfo" class="muted">이미지를 선택하거나 여기로 끌어다 놓으세요.</span>
+    </div>
+    <div id="previewWrap" hidden><canvas id="preview"></canvas></div>
+  </section>
+
+  <section class="card" id="s2">
+    <h2><span class="n">2</span>분할 배열 <small class="muted">(가로 × 세로)</small></h2>
+    <div id="layouts" class="layouts"></div>
+    <div id="cellInfo" class="info">이미지를 먼저 선택하세요.</div>
+  </section>
+
+  <section class="card" id="s3">
+    <h2><span class="n">3</span>조각 해상도</h2>
+    <div class="res">
+      <label>가로 <input type="number" id="tw" min="1" max="16384" step="1" disabled> px</label>
+      <span class="x">×</span>
+      <label>세로 <input type="number" id="th" min="1" max="16384" step="1" disabled> px</label>
+      <div class="arrows">
+        <button id="up" title="10% 키우기" disabled>▲</button>
+        <button id="down" title="10% 줄이기" disabled>▼</button>
+      </div>
+      <button id="reset" disabled>원래 크기</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="lock" checked> 가로/세로 비율 유지</label>
+    <div id="resInfo" class="info">-</div>
+  </section>
+
+  <section class="card" id="s4">
+    <h2><span class="n">4</span>저장 형식 · 분할</h2>
+    <div class="row">
+      <label class="radio"><input type="radio" name="fmt" value="png" checked> PNG</label>
+      <label class="radio"><input type="radio" name="fmt" value="jpg"> JPG</label>
+      <label id="qWrap" class="muted" hidden>품질 <input type="range" id="q" min="60" max="100" value="95"> <b id="qv">95</b></label>
+    </div>
+    <div class="row">
+      <button id="btnSplit" class="primary big" disabled>분할</button>
+      <button id="btnCancel" hidden>취소</button>
+    </div>
+    <div id="progWrap" hidden><div class="bar"><i id="bar"></i></div><div id="progText" class="muted"></div></div>
+  </section>
+
+  <section class="card" id="s5" hidden>
+    <h2><span class="n">5</span>결과 <small class="muted">— 이미지를 우클릭(모바일: 길게 누르기)하면 “다른 이름으로 저장”</small></h2>
+    <div class="row"><button id="btnZip" class="primary">전체 ZIP으로 받기</button><span id="resultInfo" class="muted"></span></div>
+    <div id="results" class="results"></div>
+  </section>
+</main>
+<div id="ctx" class="ctx" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="lib/ort.min.js"></script>
+<script src="platform.js"></script>
+<script src="zip.js"></script>
+<script src="upscale.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
