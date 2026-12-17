@@ -1,11 +1,12 @@
 const $ = id => document.getElementById(id);
 const LAYOUTS = [[1,2],[2,1],[2,2],[2,3],[1,3],[3,1],[2,4],[3,2],[3,3],[3,4],[1,4],[4,1],[4,2],[4,3],[4,4]]; // [가로칸, 세로칸]
-const MAX_SIDE = 16384;
+const MAX_SIDE = Upscaler.MAX_SIDE, MAX_AREA = Upscaler.MAX_AREA; // 한 변 최대 / 최대 화소수(기기별)
 
 const S = { bmp: null, name: 'image', W: 0, H: 0, cols: 0, rows: 0, tw: 0, th: 0, results: [], abort: null };
 
 const fmt = () => document.querySelector('input[name=fmt]:checked').value;
 const fmtN = n => n.toLocaleString('ko-KR');
+const fmtT = s => s >= 3600 ? (s / 3600).toFixed(1) + '시간' : s >= 60 ? Math.round(s / 60) + '분' : Math.round(s) + '초';
 function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
 
 // ---------- 분할 배열 버튼 ----------
@@ -75,8 +76,9 @@ function refreshCell() {
 
 // ---------- 해상도 조절 ----------
 function setTarget(tw, th) {
-  S.tw = Math.min(MAX_SIDE, Math.max(1, Math.round(tw)));
-  S.th = Math.min(MAX_SIDE, Math.max(1, Math.round(th)));
+  tw = Math.min(MAX_SIDE, Math.max(1, Math.round(tw))); th = Math.min(MAX_SIDE, Math.max(1, Math.round(th)));
+  if (tw * th > MAX_AREA) { const k = Math.sqrt(MAX_AREA / (tw * th)); tw = Math.floor(tw * k); th = Math.floor(th * k); toast(`최대 크기(약 ${Math.round(MAX_AREA / 1e6)}메가픽셀)로 제한했습니다.`, 3500); }
+  S.tw = tw; S.th = th;
   refreshRes();
 }
 function refreshRes() {
@@ -99,7 +101,8 @@ function step(dir) {
   const { cw, ch } = cellSize(); const cur = S.tw / cw * 100;
   let p = dir > 0 ? Math.floor(cur / 10 + 1e-6) * 10 + 10 : Math.ceil(cur / 10 - 1e-6) * 10 - 10;
   p = Math.max(10, p);
-  if (cw * p / 100 > MAX_SIDE || ch * p / 100 > MAX_SIDE) return toast(`최대 ${MAX_SIDE}px 까지만 가능합니다.`);
+  if (cw * p / 100 > MAX_SIDE || ch * p / 100 > MAX_SIDE || cw * ch * p * p / 1e4 > MAX_AREA)
+    return toast(`이 기기에서 만들 수 있는 최대 크기(약 ${Math.round(MAX_AREA / 1e6)}메가픽셀)를 넘습니다.`, 4000);
   setTarget(cw * p / 100, ch * p / 100);
 }
 $('up').onclick = () => step(1); $('down').onclick = () => step(-1);
@@ -135,7 +138,8 @@ $('btnSplit').onclick = async () => {
       if (up) upCount++;
       const label = `${i + 1}/${n} 조각 ${up ? 'AI 업스케일 중…' : '처리 중…'}`;
       $('progText').textContent = label; $('bar').style.width = (i / n * 100) + '%';
-      const out = await Upscaler.toSize(cell, S.tw, S.th, p => { $('bar').style.width = ((i + p) / n * 100) + '%'; }, S.abort.signal);
+      const out = await Upscaler.toSize(cell, S.tw, S.th, p => { const f = (i + p) / n; $('bar').style.width = (f * 100) + '%';
+        const el = (performance.now() - t0) / 1000; if (f > 0.02) $('progText').textContent = `${label} ${(f * 100).toFixed(0)}% · 남은 시간 약 ${fmtT(el / f - el)}`; }, S.abort.signal);
       const blob = await encode(out, kind);
       addResult({ blob, kind, r: r + 1, c: c + 1, w: out.width, h: out.height, up, src: `${w}×${h}` });
       await new Promise(r => setTimeout(r)); // UI 갱신

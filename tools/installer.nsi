@@ -3,7 +3,7 @@ Unicode true
 !define APP "이미지 분할기"
 !define EXE "ImageSplitter.exe"
 Name "${APP}"
-OutFile "../dist/ImageSplitter-Setup-1.0.0.exe"
+OutFile "../dist/ImageSplitter-Setup-1.1.0.exe"
 InstallDir "$LOCALAPPDATA\Programs\ImageSplitter"
 InstallDirRegKey HKCU "Software\ImageSplitter" "dir"
 RequestExecutionLevel user
